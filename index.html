@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>FOREX Dash - Live Cross</title>
+
+    <!-- Google Fonts for modern typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Flag Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/lipis/flag-icons@7.0.0/css/flag-icons.min.css" />
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="intro-page">
+    <div class="intro-app-container">
+        <!-- Top Navigation Area -->
+        <header class="intro-header">
+            <div class="intro-titles">
+                <h1>FOREX Dash</h1>
+                <p>Cross</p>
+            </div>
+            <div class="intro-actions">
+                <a href="dashboard.html" class="nav-btn-text" title="Vai alla Dashboard">
+                    Cross BRL <span class="fi fi-br" style="margin-left: 6px; font-size: 1.2em; border-radius: 4px;"></span>
+                </a>
+            </div>
+        </header>
+
+        <!-- Base Currency Display at Top -->
+        <section class="base-currency-section">
+            <div class="currency-row base-row" id="baseRow">
+                <div class="curr-left">
+                    <div class="flag-icon-circle">
+                         <span class="fi fi-eu"></span>
+                    </div>
+                </div>
+                <div class="curr-middle">
+                    <span class="curr-code" id="baseCode">EUR</span>
+                    <span class="curr-name" id="baseName">Euro</span>
+                </div>
+                <div class="curr-right">
+                    <span class="curr-amount" id="baseAmountDisplay">1</span>
+                    <span class="curr-symbol" id="baseSymbol">€</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Dynamic Rest Cross Rates -->
+        <section class="cross-rates-section">
+            <ul class="currency-list" id="currencyList">
+                <!-- Items injected via JS -->
+                 <li class="loading-state">Caricamento tassi di cambio... <i class="fa-solid fa-spinner fa-spin"></i></li>
+            </ul>
+            <!-- Spazio extra per far scorrere la lista sopra il tastierino -->
+            <div class="spacer-numpad"></div>
+        </section>
+
+        <!-- Fixed Bottom Numpad -->
+        <section class="numpad-section">
+            <div class="numpad-grid">
+                <button class="num-key" data-key="7">7</button>
+                <button class="num-key" data-key="8">8</button>
+                <button class="num-key" data-key="9">9</button>
+                <!-- Operation keys -->
+                <button class="ac-key" id="key-ac" data-key="AC">AC</button>
+
+                <button class="num-key" data-key="4">4</button>
+                <button class="num-key" data-key="5">5</button>
+                <button class="num-key" data-key="6">6</button>
+                 <!-- Backspace Key spanning rows -->
+                 <button class="backspace-key grid-row-span-3" id="key-delete" data-key="DEL">
+                    <i class="fa-solid fa-delete-left"></i>
+                </button>
+
+                <button class="num-key" data-key="1">1</button>
+                <button class="num-key" data-key="2">2</button>
+                <button class="num-key" data-key="3">3</button>
+
+                <button class="calc-icon-key disabled" disabled>
+                     <i class="fa-solid fa-calculator"></i>
+                </button>
+                <button class="num-key" data-key="0">0</button>
+                <button class="num-key" data-key=",">,</button>
+
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Intro Logic JS -->
+    <script src="intro.js"></script>
+</body>
+</html>

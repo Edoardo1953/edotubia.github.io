@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FOREX Dashboard - BRL vs EUR/USD</title>
+
+    <!-- Google Fonts for modern typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo-area">
+                <i class="fa-solid fa-chart-line logo-icon"></i>
+                <h2>FOREX<span>Dash</span></h2>
+            </div>
+            <nav class="nav-menu">
+                <a href="index.html" class="nav-item"><i class="fa-solid fa-calculator"></i> Cross Calculator</a>
+                <a href="#" class="nav-item active" id="navOverview"><i class="fa-solid fa-chart-line"></i> Cross BRL</a>
+                <a href="#" class="nav-item" id="navDatabase"><i class="fa-solid fa-database"></i> Database Storico</a>
+            </nav>
+            <div class="currency-selector">
+                <p>Valuta Base</p>
+                <div class="toggle-group" id="baseCurrencyToggle">
+                    <button class="toggle-btn active" data-currency="EUR">EUR</button>
+                    <button class="toggle-btn" data-currency="USD">USD</button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="top-header">
+                <div class="header-titles">
+                    <h1>Cross BRL</h1>
+                    <p class="subtitle">Analisi storica BRL vs <span id="currentBaseCurrencyText">EUR</span></p>
+                </div>
+            </header>
+
+            <!-- Global Loader for API Data -->
+            <div id="globalLoader" class="upload-overlay" style="background-color: var(--bg-main); z-index: 50;">
+                <div class="upload-card">
+                    <div class="upload-icon-container" style="animation: pulse 1.5s infinite;">
+                        <i class="fa-solid fa-cloud-arrow-down"></i>
+                    </div>
+                    <h2>Sincronizzazione Dati Storici</h2>
+                    <p>Scaricamento delle serie storiche dei tassi di cambio (dal 2010 ad oggi) dalla Banca Centrale Europea...</p>
+                    <p style="font-size: 13px; color: var(--accent-primary); margin-top: 10px;">Questa operazione richiederà pochi secondi la prima volta.</p>
+                </div>
+            </div>
+
+            <!-- Dashboard Content (Visible initially, covered by loader if needed) -->
+            <div id="dashboardData" class="dashboard-data">
+
+                <!-- OVERVIEW VIEW -->
+                <div id="viewOverview">
+                    <!-- Summary Cards -->
+                    <div class="cards-grid">
+                        <div class="summary-card">
+                            <div class="card-icon"><i class="fa-solid fa-money-bill-wave"></i></div>
+                            <div class="card-info">
+                                <h3>Ultimo Cambio BRL</h3>
+                                <h2 id="latestBrlRate">--</h2>
+                                <p class="trend positive"><i class="fa-solid fa-arrow-up"></i> <span
+                                        id="brlTrend">--%</span> (da ieri)</p>
+                            </div>
+                        </div>
+                        <!-- Additional cards will go here dynamically -->
+                    </div>
+
+                    <div class="charts-area">
+                        <div class="chart-container main-chart">
+                            <div
+                                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                                <h3 style="margin-bottom:0;">Andamento BRL</h3>
+                                <div class="chart-filters"
+                                    style="display: flex; background: rgba(255,255,255,0.05); padding: 4px; border-radius: 6px;">
+                                    <button class="chart-filter-btn" data-range="all">Storico</button>
+                                    <button class="chart-filter-btn" data-range="5y">5Y</button>
+                                    <button class="chart-filter-btn" data-range="1y">1Y</button>
+                                    <button class="chart-filter-btn" data-range="6m">6M</button>
+                                    <button class="chart-filter-btn" data-range="3m">3M</button>
+                                    <button class="chart-filter-btn active" data-range="1m">1M</button>
+                                </div>
+                            </div>
+                            <canvas id="historicalChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="tables-area">
+                        <div class="table-container">
+                            <h3>Chiusure Mensili Storiche</h3>
+                            <div class="table-responsive">
+                                <table id="monthlyTable">
+                                    <thead>
+                                        <tr>
+                                            <th>Mese/Anno</th>
+                                            <th>Ultimo Giorno</th>
+                                            <th>Tasso Chiusura</th>
+                                            <th>Media Mensile</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <!-- Table inner rows generated by JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DATABASE STORICO VIEW (Hidden by default) -->
+                <div id="viewDatabase" class="hidden">
+                    <div class="table-container">
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                            <h3>Database Giornaliero Completo</h3>
+                            <button id="exportExcelBtn" class="btn-primary"
+                                style="padding: 10px 20px; font-size: 14px;">
+                                <i class="fa-solid fa-file-excel"></i> Esporta in Excel
+                            </button>
+                        </div>
+
+                        <!-- FILTERS AREA -->
+                        <div class="filters-bar"
+                            style="display: flex; gap: 15px; margin-bottom: 20px; background: rgba(255,255,255,0.03); padding: 15px; border-radius: 8px;">
+                            <div>
+                                <label
+                                    style="display:block; font-size:12px; margin-bottom:5px; color:var(--text-secondary)">Periodo
+                                    (Mese/Anno)</label>
+                                <select id="filterPeriod"
+                                    style="padding: 8px; border-radius: 4px; border: 1px solid var(--border-color); background: var(--bg-card); color: var(--text-primary); min-width: 150px;">
+                                    <option value="all">Tutti i periodi</option>
+                                    <!-- Populated by JS -->
+                                </select>
+                            </div>
+                            <div>
+                                <label
+                                    style="display:block; font-size:12px; margin-bottom:5px; color:var(--text-secondary)">Solo
+                                    Chiusure Mensili</label>
+                                <select id="filterClosing"
+                                    style="padding: 8px; border-radius: 4px; border: 1px solid var(--border-color); background: var(--bg-card); color: var(--text-primary); min-width: 150px;">
+                                    <option value="all">Mostra tutto</option>
+                                    <option value="closingOnly">Solo Righe Gialle (Fine Mese)
+                                    </option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive" style="max-height: 600px; overflow-y: auto;">
+                        <table id="fullDatabaseTable">
+                            <thead>
+                                <tr>
+                                    <th>Data</th>
+                                    <th>Valore Chiusura Giorno (Tasso)</th>
+                                    <th>Chiusura Mese</th>
+                                    <th>Fonte Dati</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+    </div>
+    </main>
+    </div>
+
+    <!-- SheetJS for Excel Parsing and Export (Using xlsx-js-style to allow cell coloring) -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+
+    <!-- Chart.js for Data Visualization -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+    <!-- Custom Logic -->
+    <script src="app.js"></script>
+</body>
+
+</html>
